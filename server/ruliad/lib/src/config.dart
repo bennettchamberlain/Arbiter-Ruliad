@@ -6,6 +6,7 @@ class Config {
     required this.port,
     required this.gelDsn,
     required this.gelTlsInsecure,
+    this.gelTlsCAFile,
     required this.sessionSecret,
     required this.queriesDir,
     this.pgUrl,
@@ -61,10 +62,11 @@ class Config {
     }
     final root = _blankToNull(e['HACKATHON_ROOT'] ?? e['REQUIEM_ROOT']);
     return Config(
-      port: int.parse(e['RULIAD_PORT'] ?? '8080'),
+      port: int.parse(e['RULIAD_PORT'] ?? e['PORT'] ?? '8080'),
       gelDsn: e['GEL_DSN'] ?? 'gel://admin@127.0.0.1:5656/main',
       gelTlsInsecure:
           (e['GEL_CLIENT_TLS_SECURITY'] ?? 'insecure') == 'insecure',
+      gelTlsCAFile: _blankToNull(e['GEL_TLS_CA_FILE']),
       sessionSecret: secret,
       queriesDir: e['RULIAD_QUERIES_DIR'] ?? _defaultQueriesDir(),
       pgUrl: e['RULIAD_PG_URL'],
@@ -143,6 +145,10 @@ class Config {
   final int port;
   final String gelDsn;
   final bool gelTlsInsecure;
+
+  /// PEM path for Gel's self-signed cert (`GEL_TLS_CA_FILE`). Prefer this in
+  /// prod over `GEL_CLIENT_TLS_SECURITY=insecure`.
+  final String? gelTlsCAFile;
   final String sessionSecret;
 
   /// Directory holding the named `.edgeql` queries (`schema/queries`).

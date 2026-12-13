@@ -84,10 +84,17 @@ packages/   ruliad_models, ruliad_api_client, ruliad_repository, ruliad_jobs
 connect/    withone.ai Connect sidecar
 etl/        One → graph workers
 swarm/      Weaver (Parasail + You.com)
+deploy/     Personal prod (Railway) — see docs/runbooks/ruliad-prod.md
 ```
 
 Older trees under `frontend/` and `backend/` remain until rewritten. The
 product path is schema / server / Flutter above.
+
+**Personal prod:** Railway (Postgres plugin + Gel 7 container + Dart API).
+Runbook and CI:
+[`docs/runbooks/ruliad-prod.md`](docs/runbooks/ruliad-prod.md),
+[`deploy/railway/`](deploy/railway/),
+[`.github/workflows/ruliad-prod.yml`](.github/workflows/ruliad-prod.yml).
 
 ## Run
 

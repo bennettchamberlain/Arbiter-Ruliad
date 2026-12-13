@@ -1,0 +1,33 @@
+[Unit]
+Description=Gel 7 for Arbiter Ruliad (Postgres backend)
+Documentation=https://docs.geldata.com/reference/running/deployment/bare_metal
+After=network-online.target postgresql.service
+Wants=network-online.target
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=gel
+Group=gel
+EnvironmentFile=-/etc/ruliad/env
+# gel-server reads GEL_SERVER_BACKEND_DSN, GEL_SERVER_PASSWORD,
+# GEL_SERVER_TLS_CERT_MODE (and optional GEL_SERVER_TLS_CERT_FILE /
+# GEL_SERVER_TLS_KEY_FILE) from the environment.
+ExecStart=/opt/gel/bin/gel-server \
+  --bind-address 127.0.0.1 \
+  --port 5656 \
+  --runstate-dir /run/gel
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=180
+LimitNOFILE=65536
+RuntimeDirectory=gel
+RuntimeDirectoryMode=0755
+# Small state dir for TLS keys when not using an external cert pair.
+StateDirectory=gel
+StateDirectoryMode=0750
+# Keep gel off the public interface; only ruliad-api talks to it.
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

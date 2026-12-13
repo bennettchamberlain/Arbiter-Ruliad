@@ -1,0 +1,55 @@
+#cloud-config
+# Oracle Always Free A1 (Ubuntu 24.04 ARM). Paste as "user data" when launching
+# VM.Standard.A1.Flex (2 OCPU / 12 GB recommended). After first boot, SSH in and
+# run: sudo /opt/ruliad/deploy/oracle/bootstrap.sh
+# (clone the repo to /opt/ruliad first, or set RULIAD_GIT_URL below).
+
+package_update: true
+package_upgrade: true
+
+packages:
+  - curl
+  - ca-certificates
+  - gnupg
+  - jq
+  - unzip
+  - zstd
+  - git
+  - build-essential
+  - ufw
+  - postgresql-common
+  - debian-keyring
+  - debian-archive-keyring
+  - apt-transport-https
+
+users:
+  - default
+  - name: ruliad
+    system: true
+    homedir: /var/lib/ruliad
+    shell: /usr/sbin/nologin
+  - name: gel
+    system: true
+    homedir: /var/lib/gel
+    shell: /usr/sbin/nologin
+
+write_files:
+  - path: /etc/ruliad/cloud-init-ready
+    permissions: "0644"
+    content: |
+      # Written by cloud-init. bootstrap.sh removes this after success.
+      pending
+
+runcmd:
+  - mkdir -p /opt/ruliad /etc/ruliad /var/lib/ruliad /var/lib/gel /var/backups/ruliad
+  - chown ruliad:ruliad /var/lib/ruliad
+  - chown gel:gel /var/lib/gel
+  - ufw default deny incoming
+  - ufw default allow outgoing
+  - ufw allow OpenSSH
+  - ufw allow 80/tcp
+  - ufw allow 443/tcp
+  - ufw --force enable
+  # Clone is left to the operator (or set RULIAD_GIT_URL and uncomment):
+  # - git clone --depth 1 https://github.com/OWNER/ruliad.git /opt/ruliad
+  # - /opt/ruliad/deploy/oracle/bootstrap.sh

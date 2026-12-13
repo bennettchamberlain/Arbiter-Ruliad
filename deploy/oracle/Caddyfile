@@ -1,0 +1,19 @@
+# Install as /etc/caddy/Caddyfile (or include from there).
+# Replace the hostname with your domain; Caddy obtains a public cert via ACME.
+# Security list / firewall: allow 80 and 443 only (SSH stays on 22).
+
+{$RULIAD_PUBLIC_HOST:ruliad.example.com} {
+	encode gzip
+	reverse_proxy 127.0.0.1:8090
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		-Server
+	}
+
+	log {
+		output file /var/log/caddy/ruliad.log
+	}
+}

@@ -1,0 +1,26 @@
+[Unit]
+Description=Arbiter Ruliad Dart API
+Documentation=file:///opt/ruliad/docs/runbooks/ruliad-prod.md
+After=network-online.target gel-ruliad.service postgresql.service
+Wants=network-online.target
+Requires=gel-ruliad.service
+
+[Service]
+Type=simple
+User=ruliad
+Group=ruliad
+WorkingDirectory=/opt/ruliad/server/ruliad
+EnvironmentFile=-/etc/ruliad/env
+Environment=HOME=/var/lib/ruliad
+# Prefer a compiled binary when present (deploy.sh builds it).
+ExecStart=/bin/bash -c 'if [[ -x /opt/ruliad/bin/ruliad_api ]]; then exec /opt/ruliad/bin/ruliad_api; else exec "$(command -v dart)" run bin/main.dart; fi'
+Restart=on-failure
+RestartSec=3
+TimeoutStartSec=120
+LimitNOFILE=65536
+StateDirectory=ruliad
+StateDirectoryMode=0750
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target

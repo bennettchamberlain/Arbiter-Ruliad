@@ -1,0 +1,101 @@
+name: Ruliad prod
+
+# Personal ship lane: Dart tests, then Railway (Gel + Postgres + API).
+# Does not gate legacy CI-Server publish.yml.
+#
+# Triggers: push to `prod`, tags `ruliad-prod-*`, workflow_dispatch.
+#
+# Secrets:
+#   RAILWAY_TOKEN     — project token (Railway → Project → Settings → Tokens)
+#   PROD_HEALTH_URL   — optional, e.g. https://api-xxx.up.railway.app/health
+
+on:
+  push:
+    branches: [prod]
+    tags: ['ruliad-prod-*']
+  workflow_dispatch:
+
+concurrency:
+  group: ruliad-prod-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Dart test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server/ruliad
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.13.0
+
+      - name: Pub get (workspace)
+        run: dart pub get
+        working-directory: .
+
+      - name: Analyze API
+        run: dart analyze --fatal-warnings
+
+      - name: Test API
+        run: dart test
+
+      - name: Analyze and test packages
+        working-directory: .
+        run: |
+          set -e
+          for pkg in packages/ruliad_models packages/ruliad_api_client packages/ruliad_repository packages/ruliad_jobs; do
+            if [[ -d "$pkg" ]]; then
+              echo "::group::$pkg"
+              (cd "$pkg" && dart analyze --fatal-warnings && dart test)
+              echo "::endgroup::"
+            fi
+          done
+
+  deploy:
+    name: Deploy Railway
+    needs: test
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/prod' || startsWith(github.ref, 'refs/tags/ruliad-prod-')
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require Railway token
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+        run: |
+          if [[ -z "${RAILWAY_TOKEN:-}" ]]; then
+            echo "Set repo secret RAILWAY_TOKEN (Railway project token)." >&2
+            exit 1
+          fi
+
+      - name: Install Railway CLI
+        run: npm i -g @railway/cli
+
+      - name: Deploy API
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          RAILWAY_SERVICE: api
+        run: railway up -s api --ci --detach -m "gha ${GITHUB_SHA}"
+
+      - name: Health check
+        env:
+          HEALTH: ${{ secrets.PROD_HEALTH_URL }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${HEALTH:-}" ]]; then
+            echo "PROD_HEALTH_URL not set; skip remote health."
+            exit 0
+          fi
+          for i in 1 2 3 4 5 6 7 8; do
+            if curl -sf "$HEALTH" | grep -q '"ok"'; then
+              echo "healthy: $HEALTH"
+              exit 0
+            fi
+            sleep 8
+          done
+          echo "health failed: $HEALTH" >&2
+          exit 1

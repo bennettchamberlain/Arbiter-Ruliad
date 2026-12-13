@@ -1,0 +1,5 @@
+# Install on the VM (as root):
+#   cp deploy/oracle/sudoers.ruliad-deploy /etc/sudoers.d/ruliad-deploy
+#   chmod 440 /etc/sudoers.d/ruliad-deploy
+# Replace ubuntu with your PROD_SSH_USER if different.
+ubuntu ALL=(root) NOPASSWD: /opt/ruliad/deploy/oracle/deploy.sh, /opt/ruliad/deploy/oracle/deploy.sh *

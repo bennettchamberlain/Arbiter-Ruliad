@@ -29,15 +29,22 @@ Future<void> main() async {
   Pool<void>? pool;
   if (config.pgUrl case final url?) {
     final u = Uri.parse(url);
+    final userInfo = u.userInfo.split(':');
+    final ssl = switch (u.queryParameters['sslmode']?.toLowerCase()) {
+      'require' || 'verify-ca' || 'verify-full' => SslMode.require,
+      _ => SslMode.disable,
+    };
     final opened = Pool<void>.withEndpoints([
       Endpoint(
         host: u.host,
         port: u.port == 0 ? 5432 : u.port,
-        database: u.pathSegments.first,
-        username: u.userInfo.split(':').first,
-        password: u.userInfo.split(':').last,
+        database: u.pathSegments.isEmpty ? 'postgres' : u.pathSegments.first,
+        username: Uri.decodeComponent(userInfo.first),
+        password: userInfo.length > 1
+            ? Uri.decodeComponent(userInfo.sublist(1).join(':'))
+            : null,
       ),
-    ], settings: const PoolSettings(sslMode: SslMode.disable));
+    ], settings: PoolSettings(sslMode: ssl));
     pool = opened;
     await opened.run((s) => const PgBossSchema().install(s));
     jobs = PgBossQueue(opened);

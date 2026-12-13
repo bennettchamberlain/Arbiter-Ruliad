@@ -1,0 +1,32 @@
+# Build from repo root:
+#   docker build -f deploy/railway/Dockerfile.api .
+FROM dart:3.13 AS build
+WORKDIR /src
+COPY pubspec.yaml ./
+COPY packages ./packages
+COPY server/ruliad ./server/ruliad
+COPY evals/chat ./evals/chat
+COPY schema/queries ./schema/queries
+COPY schema/dbschema ./schema/dbschema
+COPY schema/gel.toml ./schema/gel.toml
+COPY schema/seed ./schema/seed
+RUN dart pub get && \
+    dart compile exe server/ruliad/bin/main.dart -o /src/ruliad_api
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      ca-certificates curl zstd \
+    && rm -rf /var/lib/apt/lists/*
+# Gel CLI for migrate on boot.
+RUN curl -fsSL https://www.geldata.com/sh | sh -s -- -y \
+    && ln -sf /root/.local/bin/gel /usr/local/bin/gel
+WORKDIR /app
+COPY --from=build /src/ruliad_api /app/ruliad_api
+COPY --from=build /src/schema /app/schema
+COPY deploy/railway/api-entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh /app/ruliad_api
+ENV HACKATHON_ROOT=/app \
+    RULIAD_QUERIES_DIR=/app/schema/queries \
+    RULIAD_DATA=/app/data
+EXPOSE 8090
+ENTRYPOINT ["/app/entrypoint.sh"]

@@ -1,0 +1,17 @@
+.git
+.github
+.cursor
+backend
+frontend
+app
+connect
+etl
+swarm
+video
+docs
+**/.dart_tool
+**/build
+**/.venv
+**/node_modules
+**/*.md
+!deploy/railway/**

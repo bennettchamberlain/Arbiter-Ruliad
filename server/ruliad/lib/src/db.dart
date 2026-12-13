@@ -10,7 +10,12 @@ class Db {
   factory Db.connect(Config c) {
     final client = createClient(
       dsn: c.gelDsn,
-      tlsSecurity: c.gelTlsInsecure ? TLSSecurity.insecure : TLSSecurity.strict,
+      tlsCAFile: c.gelTlsCAFile,
+      tlsSecurity: c.gelTlsInsecure
+          ? TLSSecurity.insecure
+          : c.gelTlsCAFile != null
+          ? TLSSecurity.noHostVerification
+          : TLSSecurity.strict,
     );
     return Db._(client);
   }

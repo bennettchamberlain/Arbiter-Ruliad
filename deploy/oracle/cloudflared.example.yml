@@ -1,0 +1,14 @@
+# Optional alternative to Caddy: Cloudflare Tunnel (no public 80/443 on the VM).
+# 1. cloudflared tunnel login
+# 2. cloudflared tunnel create ruliad
+# 3. Copy this file to /etc/cloudflared/config.yml and fill tunnel + credentials-file
+# 4. systemctl enable --now cloudflared
+# Flutter uses https://<your-tunnel-hostname> as RULIAD_API_URL.
+
+tunnel: REPLACE_TUNNEL_UUID
+credentials-file: /etc/cloudflared/REPLACE_TUNNEL_UUID.json
+
+ingress:
+  - hostname: ruliad.example.com
+    service: http://127.0.0.1:8090
+  - service: http_status:404
