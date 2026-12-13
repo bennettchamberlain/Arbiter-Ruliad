@@ -36,5 +36,6 @@ Canonical doc: `docs/architecture-chain.md`.
 
 ## Alignment
 
-Sign-in, Memory, and Jobs blocs already use repositories. Chat, Voice, App,
-and Session still talk to the API client — migrate them; do not copy that skip.
+Client blocs/cubits for Sign-in, Memory, Jobs, Chat, Voice, App, and Tools
+use repositories. SessionCubit is local state only. Server `AuthRepository`
+is extracted; keep pulling compounds out of `app.dart`.

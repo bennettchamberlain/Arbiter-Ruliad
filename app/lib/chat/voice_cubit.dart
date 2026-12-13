@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:ruliad_models/ruliad_models.dart';
 import 'package:ruliad_app/chat/parts/chat_part.dart';
 import 'package:ruliad_app/chat/quote.dart';
@@ -147,14 +147,19 @@ class VoiceState extends Equatable {
 
 /// Local mouth and ears for chat. Thinking stays on Parasail through the API.
 class VoiceCubit extends Cubit<VoiceState> {
-  VoiceCubit({required RuliadApiClient api, SharedPreferences? prefs})
-    : _api = api,
-      _prefs = prefs,
-      super(VoiceState(enabled: prefs?.getBool(_enabledKey) ?? false));
+  VoiceCubit({
+    required VoiceRepository voice,
+    required HealthRepository health,
+    SharedPreferences? prefs,
+  }) : _voice = voice,
+       _health = health,
+       _prefs = prefs,
+       super(VoiceState(enabled: prefs?.getBool(_enabledKey) ?? false));
 
   static const _enabledKey = 'ruliad.voice.enabled';
 
-  final RuliadApiClient _api;
+  final VoiceRepository _voice;
+  final HealthRepository _health;
   final SharedPreferences? _prefs;
   bool _wantListen = false;
   int _pendingSpeech = 0;
@@ -172,7 +177,7 @@ class VoiceCubit extends Cubit<VoiceState> {
   String _queuedSpeech = '';
 
   void _note(String action, Object detail) {
-    unawaited(_api.reportFault(action: action, detail: '$detail'));
+    _health.rememberFault(action, detail);
   }
 
   Future<void> setEnabled({required bool on}) async {
@@ -217,7 +222,7 @@ class VoiceCubit extends Cubit<VoiceState> {
 
   Future<void> refreshSidecar() async {
     try {
-      applyStatus(await _api.voiceStatus());
+      applyStatus(await _voice.status());
     } on Object {
       emit(
         state.copyWith(
@@ -252,7 +257,7 @@ class VoiceCubit extends Cubit<VoiceState> {
       ),
     );
     try {
-      final status = await _api.voiceStart();
+      final status = await _voice.start();
       applyStatus(status);
       if (!status.available) {
         emit(
@@ -274,7 +279,7 @@ class VoiceCubit extends Cubit<VoiceState> {
       ) {
         await Future<void>.delayed(const Duration(seconds: 2));
         if (isClosed) return false;
-        applyStatus(await _api.voiceStatus());
+        applyStatus(await _voice.status());
       }
     } on Object catch (e) {
       _note('talk', e);
@@ -769,7 +774,7 @@ class VoiceCubit extends Cubit<VoiceState> {
 
   Future<void> _sayRemote(String line) async {
     try {
-      await _api.voiceSay(line);
+      await _voice.say(line);
     } on Object {
       // The phone is already speaking this sentence.
     }

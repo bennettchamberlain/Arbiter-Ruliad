@@ -1,9 +1,9 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:ruliad_api_client/ruliad_api_client.dart';
 import 'package:ruliad_app/config/app_config.dart';
 import 'package:ruliad_app/config/server_cubit.dart';
 import 'package:ruliad_app/session/session.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
 part 'app_event.dart';
 
@@ -17,14 +17,15 @@ final class AppState extends Equatable {
 /// The launch event. Signs in once. Logging out does not run it again.
 class AppBloc extends Bloc<AppEvent, AppState> {
   new({
-    required this._api,
+    required AuthRepository auth,
     required this._server,
     required this._session,
-  }) : super(const AppState()) {
+  }) : _auth = auth,
+       super(const AppState()) {
     on<AppStarted>(_onStarted);
   }
 
-  final RuliadApiClient _api;
+  final AuthRepository _auth;
   final ServerCubit _server;
   final SessionCubit _session;
 
@@ -33,9 +34,9 @@ class AppBloc extends Bloc<AppEvent, AppState> {
       final uri = ServerCubit.tryNormalise(AppConfig.apiUrl);
       if (uri != null) {
         await _server.set(AppConfig.apiUrl);
-        _api.baseUrl = uri;
+        _auth.baseUrl = uri;
       }
-      final session = await _api.signIn(
+      final session = await _auth.signIn(
         handle: AppConfig.handle,
         password: AppConfig.password,
       );

@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:ruliad_api_client/ruliad_api_client.dart';
 import 'package:ruliad_app/chat/chat.dart';
 import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
 class _MockApi extends Mock implements RuliadApiClient;
 
@@ -31,7 +32,10 @@ void main() {
       'loads sessions on start',
       build: () {
         when(api.chatSessions).thenAnswer((_) async => [session]);
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       act: (b) => b.add(const ChatStarted()),
       expect: () => [
@@ -67,7 +71,10 @@ void main() {
             ChatDone(msg('a1', 'assistant', 'Hello', 2)),
           ]),
         );
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(
         status: ChatStatus.ready,
@@ -86,7 +93,10 @@ void main() {
 
     blocTest<ChatBloc, ChatState>(
       'a quote sits in the thread and is not sent',
-      build: () => ChatBloc(api: api),
+      build: () => ChatBloc(
+        chat: ChatRepository(api: api),
+        health: HealthRepository(api: api),
+      ),
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) =>
           b.add(const ChatAsideAdded(role: 'quote', content: '"hello"')),
@@ -114,7 +124,10 @@ void main() {
           await replies.close();
           return msg('u2', 'user', 'wait', 2);
         });
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) async {
@@ -149,7 +162,10 @@ void main() {
             ChatDone(msg('a1', 'assistant', 'Lisbon.', 2)),
           ]),
         );
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) => b.add(const ChatMessageSent('hi')),
@@ -175,7 +191,10 @@ void main() {
             const ChatFailed('agent 503'),
           ]),
         );
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) => b.add(const ChatMessageSent('hi')),
@@ -192,7 +211,10 @@ void main() {
         when(() => api.chatRename('s1', 'Career')).thenAnswer(
           (_) async => session.copyWith(title: 'Career', titleLocked: true),
         );
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) => b.add(const ChatSessionRenamed('s1', 'Career')),
@@ -218,7 +240,10 @@ void main() {
             ],
           ),
         );
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(
         status: ChatStatus.ready,
@@ -252,7 +277,10 @@ void main() {
           (_) async => [msg('a1', 'assistant', 'hello', 1)],
         );
         when(api.userTimeline).thenAnswer((_) async => UserTimelineView.empty);
-        return ChatBloc(api: api);
+        return ChatBloc(
+          chat: ChatRepository(api: api),
+          health: HealthRepository(api: api),
+        );
       },
       seed: () => ChatState(status: ChatStatus.ready, open: session),
       act: (b) => b.add(

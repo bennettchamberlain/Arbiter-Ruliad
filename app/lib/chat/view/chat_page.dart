@@ -4,7 +4,7 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:ruliad_app/chat/attach.dart';
 import 'package:ruliad_app/chat/chat.dart';
 import 'package:ruliad_app/chat/parts/chat_part_view.dart';
@@ -38,7 +38,8 @@ class ChatPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final chat = BlocProvider(
       create: (context) => ChatBloc(
-        api: context.read<RuliadApiClient>(),
+        chat: context.read<ChatRepository>(),
+        health: context.read<HealthRepository>(),
         provider: () => context.read<ChatSettingsCubit>().state,
       )..add(const ChatStarted()),
       child: _CloseWhenPaused(child: ChatView(railFooter: railFooter)),
@@ -48,7 +49,10 @@ class ChatPage extends StatelessWidget {
       return chat;
     } on Object {
       return BlocProvider(
-        create: (context) => VoiceCubit(api: context.read<RuliadApiClient>()),
+        create: (context) => VoiceCubit(
+          voice: context.read<VoiceRepository>(),
+          health: context.read<HealthRepository>(),
+        ),
         child: chat,
       );
     }
@@ -156,7 +160,7 @@ class _ConversationState extends State<_Conversation> {
       if (mounted) setState(() => _notice = null);
     } on Object catch (e) {
       if (!mounted) return;
-      rememberFault(context.read<RuliadApiClient>(), 'attach file', e);
+      context.read<HealthRepository>().rememberFault('attach file', e);
       setState(() => _notice = shownFault(e));
     } finally {
       if (mounted) setState(() => _picking = false);

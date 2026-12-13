@@ -17,5 +17,6 @@ classes here — not inline in the giant router.
 Each outbound / rented plane must expose a cheap probe that
 `GET /health` can include.
 
-**Status:** scaffolding. Extraction from `app.dart` is in progress; new
-endpoints should land as repository methods from day one.
+**Status:** `auth_repository.dart` owns sign-in. Keep extracting chat,
+One, voice, and job compounds from `app.dart`. New endpoints should land
+as repository methods from day one.

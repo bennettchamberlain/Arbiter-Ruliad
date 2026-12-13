@@ -82,17 +82,33 @@ class App extends StatelessWidget {
                     api: context.read<RuliadApiClient>(),
                   ),
                 ),
+                RepositoryProvider(
+                  create: (context) => ChatRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+                RepositoryProvider(
+                  create: (context) => VoiceRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+                RepositoryProvider(
+                  create: (context) => OneRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
               ],
               child: BlocProvider(
                 create: (context) => VoiceCubit(
-                  api: context.read<RuliadApiClient>(),
+                  voice: context.read<VoiceRepository>(),
+                  health: context.read<HealthRepository>(),
                   prefs: prefs,
                 ),
                 child: BlocProvider(
                   lazy: false,
                   create: (context) {
                     final bloc = AppBloc(
-                      api: context.read<RuliadApiClient>(),
+                      auth: context.read<AuthRepository>(),
                       server: context.read<ServerCubit>(),
                       session: context.read<SessionCubit>(),
                     );
@@ -135,7 +151,7 @@ class _ServerBridgeState extends State<_ServerBridge> {
       listener: (context, raw) {
         final next = ServerCubit.tryNormalise(raw);
         if (next == null) return;
-        context.read<RuliadApiClient>().baseUrl = next;
+        context.read<AuthRepository>().baseUrl = next;
         unawaited(OneCallbackForwarder.instance.follow(next));
       },
       child: const AppView(),

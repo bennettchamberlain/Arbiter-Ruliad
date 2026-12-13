@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:ruliad_app/one/callback_forwarder.dart';
 import 'package:ruliad_app/ui/chrome.dart';
 import 'package:ruliad_app/ui/company_logo.dart';
@@ -26,7 +26,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
   var _query = '';
   var _category = 'all';
 
-  RuliadApiClient get _api => context.read<RuliadApiClient>();
+  OneRepository get _repo => context.read<OneRepository>();
 
   ChatConnection? get _one => _catalog?.connections
       .cast<ChatConnection?>()
@@ -56,10 +56,10 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
       _error = null;
     });
     try {
-      final catalog = await _api.chatTools();
+      final catalog = await _repo.chatTools();
       OneConnectorPage? directory;
       try {
-        directory = await _api.oneConnectors();
+        directory = await _repo.connectors();
       } on Exception catch (e) {
         rememberFault(_api, 'one connectors', e);
         directory = null;
@@ -95,7 +95,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
     if (path == null || path.isEmpty) return null;
     if (path.startsWith('http')) return path;
     final parsed = Uri.parse(path);
-    final resolved = _api.baseUrl.resolve(
+    final resolved = _repo.baseUrl.resolve(
       parsed.path.startsWith('/') ? parsed.path.substring(1) : parsed.path,
     );
     return resolved
@@ -112,7 +112,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
   Future<void> _openOauth(String? url) async {
     if (url == null) return;
     final opened = await OneCallbackForwarder.instance.browserUrl(
-      _api.baseUrl,
+      _repo.baseUrl,
       Uri.parse(url),
     );
     await launchUrl(opened, mode: LaunchMode.externalApplication);
@@ -121,7 +121,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
   Future<void> _connect(String platform) async {
     setState(() => _busy = true);
     try {
-      final result = await _api.oneAccount(platform, syncing: true);
+      final result = await _repo.account(platform, syncing: true);
       if (!mounted) return;
       if (result.isOauth) {
         await _openOauth(_absolute(result.authorizeUrl));
@@ -160,7 +160,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
   Future<void> _disconnect(String platform) async {
     setState(() => _busy = true);
     try {
-      await _api.oneAccount(platform, syncing: false);
+      await _repo.account(platform, syncing: false);
       await _load();
     } on Exception catch (e) {
       if (!mounted) return;
@@ -179,7 +179,7 @@ class _ToolsPageState extends State<ToolsPage> with WidgetsBindingObserver {
   Future<void> _sync(String platform) async {
     setState(() => _busy = true);
     try {
-      await _api.oneSync(platforms: [platform]);
+      await _repo.sync(platforms: [platform]);
       if (!mounted) return;
       ShadToaster.of(context).show(
         ShadToast(

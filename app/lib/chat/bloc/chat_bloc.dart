@@ -6,6 +6,7 @@ import 'package:ruliad_api_client/ruliad_api_client.dart';
 import 'package:ruliad_app/chat/parts/chat_part.dart';
 import 'package:ruliad_app/ui/fault.dart';
 import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
 part 'chat_event.dart';
 part 'chat_state.dart';
@@ -14,7 +15,13 @@ part 'chat_state.dart';
 /// session's messages; a send streams the reply token by token into
 /// `draftReply` until the server confirms the stored assistant message.
 class ChatBloc extends Bloc<ChatEvent, ChatState> {
-  new({required this._api, this.provider}) : super(const ChatState()) {
+  new({
+    required ChatRepository chat,
+    required HealthRepository health,
+    this.provider,
+  }) : _chat = chat,
+       _health = health,
+       super(const ChatState()) {
     on<ChatStarted>(_onStarted);
     on<ChatSessionOpened>(_onOpened);
     on<ChatNewSessionRequested>(_onNew);
@@ -29,7 +36,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<ChatLeft>(_onLeft);
   }
 
-  final RuliadApiClient _api;
+  final ChatRepository _chat;
+  final HealthRepository _health;
   final String Function()? provider;
   final _closing = <String>{};
 
@@ -39,8 +47,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   Future<void> _onStarted(ChatStarted e, Emitter<ChatState> emit) async {
     emit(state.copyWith(status: ChatStatus.loading, clearError: true));
     try {
-      final sessions = await _api.chatSessions();
-      final entries = await _entriesFor(sessions);
+      final sessions = await _chat.sessions();
+      final entries = await _chat.entriesFor(sessions);
       emit(
         state.copyWith(
           status: ChatStatus.ready,
@@ -67,7 +75,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       await _closeQuietly(previous.id, emit);
     }
     try {
-      final messages = await _api.chatMessages(e.session.id);
+      final messages = await _chat.messages(e.session.id);
       emit(state.copyWith(status: ChatStatus.ready, messages: messages));
     } on Exception catch (err) {
       emit(state.copyWith(status: ChatStatus.failure, error: _msg('chat', err)));
@@ -81,7 +89,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     final previous = state.open;
     if (previous != null) await _closeQuietly(previous.id, emit);
     try {
-      final session = await _api.chatCreate();
+      final session = await _chat.create();
       emit(
         state.copyWith(
           sessions: [session, ...state.sessions],
@@ -120,7 +128,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
   ) async {
     try {
-      final updated = await _api.chatRename(e.sessionId, e.title);
+      final updated = await _chat.rename(e.sessionId, e.title);
       emit(
         state.copyWith(
           sessions: _replaceSession(state.sessions, updated),
@@ -141,13 +149,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _onFork(ChatForkRequested e, Emitter<ChatState> emit) async {
     try {
-      final session = await _api.chatFork(
+      final forked = await _chat.fork(
         e.sessionId,
         messageId: e.messageId,
         selection: e.selection,
       );
-      final messages = await _api.chatMessages(session.id);
-      final entries = await _entriesFor([session, ...state.sessions]);
+      final session = forked.session;
+      final messages = forked.messages;
+      final entries = await _chat.entriesFor([session, ...state.sessions]);
       emit(
         state.copyWith(
           sessions: [session, ...state.sessions],
@@ -168,20 +177,20 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (text.isEmpty) return;
     try {
       if (e.documentId == null) {
-        await _api.documentCreate(
+        await _chat.documentCreate(
           body: text,
           sessionId: e.sessionId,
           messageId: e.messageId,
         );
       } else {
-        await _api.documentAppend(
+        await _chat.documentAppend(
           e.documentId!,
           text: text,
           sessionId: e.sessionId,
           messageId: e.messageId,
         );
       }
-      final entries = await _entriesFor(state.sessions);
+      final entries = await _chat.entriesFor(state.sessions);
       emit(state.copyWith(entries: entries, clearError: true));
     } on Exception catch (err) {
       emit(state.copyWith(error: _msg('chat', err)));
@@ -190,7 +199,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _onDeleted(ChatSessionDeleted e, Emitter<ChatState> emit) async {
     try {
-      await _api.chatDelete(e.session.id);
+      await _chat.delete(e.session.id);
       emit(
         state.copyWith(
           sessions: state.sessions.where((s) => s.id != e.session.id).toList(),
@@ -212,7 +221,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     var open = state.open;
     try {
       if (open == null) {
-        open = await _api.chatCreate();
+        open = await _chat.create();
         emit(
           state.copyWith(
             sessions: [open, ...state.sessions],
@@ -248,7 +257,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       return;
     }
     try {
-      await _api.chatSteer(open.id, text);
+      await _chat.steer(open.id, text);
     } on RuliadApiException catch (err) {
       if (err.statusCode == 409) {
         add(ChatMessageSent(text));
@@ -266,7 +275,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (text.isEmpty) return;
     try {
       if (open == null) {
-        open = await _api.chatCreate();
+        open = await _chat.create();
         emit(
           state.copyWith(
             sessions: [open, ...state.sessions],
@@ -283,7 +292,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           clearError: true,
         ),
       );
-      await for (final ev in _api.chatSend(
+      await for (final ev in _chat.send(
         open.id,
         text,
         provider: provider?.call(),
@@ -345,7 +354,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
     if (state.sending) {
       // Stream ended without a terminal event (connection dropped).
-      rememberFault(_api, 'chat send', 'connection lost');
+      _health.rememberFault( 'chat send', 'connection lost');
       emit(
         state.copyWith(
           sending: false,
@@ -406,13 +415,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   Future<void> _closeQuietly(String id, Emitter<ChatState> emit) async {
     if (!_closing.add(id)) return;
     try {
-      final updated = await _api.chatClose(id);
-      List<TimelineEntry> entries;
-      try {
-        entries = (await _api.userTimeline()).entries;
-      } on Exception {
-        entries = _touchEntry(state.entries, updated, updated.lastMessageAt);
-      }
+      final closed = await _chat.closeWithRail(id);
+      final updated = closed.session;
+      final entries = closed.entries ??
+          _touchEntry(state.entries, updated, updated.lastMessageAt);
       emit(
         state.copyWith(
           sessions: _replaceSession(state.sessions, updated),
@@ -425,26 +431,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     } finally {
       _closing.remove(id);
     }
-  }
-
-  Future<List<TimelineEntry>> _entriesFor(List<ChatSession> sessions) async {
-    try {
-      final entries = (await _api.userTimeline()).entries;
-      if (entries.isNotEmpty || sessions.isEmpty) return entries;
-    } on Exception {
-      // Fall through to the chats we already have.
-    }
-    return [
-      for (final session in sessions)
-        TimelineEntry.fromSession(
-          sessionId: session.id,
-          createdAt: session.createdAt,
-          title: session.title,
-          topics: session.topics,
-          firstMessageAt: session.firstMessageAt,
-          lastMessageAt: session.lastMessageAt,
-        ),
-    ];
   }
 
   static List<ChatSession> _replaceSession(
@@ -495,7 +481,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   String _msg(String action, Object error) {
-    rememberFault(_api, action, error);
+    _health.rememberFault(action, error);
     return shownFault(error);
   }
 }

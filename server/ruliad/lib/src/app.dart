@@ -33,6 +33,7 @@ import 'package:ruliad_api/src/jobs/sync_pace.dart';
 import 'package:ruliad_api/src/queries.dart';
 import 'package:ruliad_api/src/timeline/summary.dart';
 import 'package:ruliad_api/src/timeline/writer.dart';
+import 'package:ruliad_api/src/repositories/auth_repository.dart';
 import 'package:ruliad_api/src/voice/supervisor.dart';
 import 'package:ruliad_jobs/ruliad_jobs.dart';
 import 'package:shelf/shelf.dart';
@@ -106,6 +107,12 @@ class RuliadApp {
   final VoiceSupervisor voice;
   final Password _password;
   final SessionToken _tokens;
+  AuthRepository get _auth => AuthRepository(
+    db: db,
+    password: _password,
+    tokens: _tokens,
+    sessionTtl: config.sessionTtl,
+  );
   final ApiKeys _apiKeys = const ApiKeys();
   final turns = TurnLanes();
 
@@ -294,6 +301,8 @@ class RuliadApp {
       'geocoder': geocoder.provider,
       'jobs': jobs != null,
       'voice': await _voicePeek(),
+      'connect': await _connectReady(),
+      'geocoder_ok': geocoder.provider != 'off',
     });
   }
 
@@ -316,33 +325,11 @@ class RuliadApp {
     if (handle == null || password == null) {
       return _error(400, 'bad_request', 'handle and password required');
     }
-    final row = await db.service.querySingleJSON(
-      r'''
-      select assert_single((select LocalCredential {
-        password_hash,
-        person: { id, handle, display_name, email, is_superadmin, created_at,
-                  disabled_at }
-      } filter .person.handle = <str>$handle))
-      ''',
-      {'handle': handle},
-    );
-    final cred = jsonDecode(row) as Map<String, dynamic>?;
-    // Same refusal for unknown handle and wrong password.
-    if (cred == null ||
-        !_password.verify(password, cred['password_hash'] as String)) {
+    final session = await _auth.signIn(handle: handle, password: password);
+    if (session == null) {
       return _error(401, 'invalid_credentials', 'sign-in refused');
     }
-    final person = cred['person'] as Map<String, dynamic>;
-    if (person['disabled_at'] != null) {
-      return _error(401, 'invalid_credentials', 'sign-in refused');
-    }
-    final expires = DateTime.now().toUtc().add(config.sessionTtl);
-    person.remove('disabled_at');
-    return _json({
-      'token': _tokens.issue(person['id'] as String, expires),
-      'expires_at': expires.toIso8601String(),
-      'person': person,
-    });
+    return _json(session);
   }
 
   /// Session token (`Authorization: Bearer <jwt-ish>`), or an API key in

@@ -122,11 +122,13 @@ If you add a cloud dependency, add its health probe in the same change.
 | Slice | Status |
 |-------|--------|
 | Docs + this chain | Done |
-| `ruliad_repository` package | Started |
-| Sign-in / Memory / Jobs blocs → repository | Started |
-| Chat / Voice / App / Session | Next (still bloc → API client) |
-| Server: extract repositories from `app.dart` | Next |
-| All cloud planes on `/health` | Partial — extend as planes land |
+| `ruliad_repository` package | Done (auth, memory, jobs, chat, voice, one, health) |
+| Sign-in / Memory / Jobs / Chat / Voice / App | Done (blocs → repositories) |
+| Tools page | Done via `OneRepository` |
+| Session cubit | N/A (local session state only; no API) |
+| Server: `AuthRepository` extracted | Started |
+| Server: remaining compounds out of `app.dart` | Next |
+| All cloud planes on `/health` | Connect + voice + chat + embeddings + jobs reported |
 
 New features ship on the full chain. Existing skips are debt, not a
 pattern.
