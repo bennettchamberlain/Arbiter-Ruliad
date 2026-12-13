@@ -2,14 +2,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/app/app.dart';
-import 'package:maie_app/home/home.dart';
-import 'package:maie_app/session/session.dart';
-import 'package:maie_app/sign_in/sign_in.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/app/app.dart';
+import 'package:ruliad_app/home/home.dart';
+import 'package:ruliad_app/session/session.dart';
+import 'package:ruliad_app/sign_in/sign_in.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
-class _MockApi extends Mock implements MaieApiClient;
+class _MockApi extends Mock implements RuliadApiClient;
 
 void main() {
   group('App', () {
@@ -18,11 +18,11 @@ void main() {
       registerFallbackValue(Uri.parse('http://100.86.127.113:8090/'));
       when(() => api.baseUrl = any())
           .thenReturn(Uri.parse('http://100.86.127.113:8090/'));
-      when(() => api.signIn(handle: 'maie', password: 'maie-admin')).thenAnswer(
+      when(() => api.signIn(handle: 'ruliad', password: 'ruliad-admin')).thenAnswer(
         (_) async => Session(
           token: 't',
           expiresAt: DateTime.utc(2030),
-          person: const Person(id: 'p1', handle: 'maie', isSuperadmin: true),
+          person: const Person(id: 'p1', handle: 'ruliad', isSuperadmin: true),
         ),
       );
       when(api.chatSessions).thenAnswer((_) async => []);

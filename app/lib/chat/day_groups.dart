@@ -1,4 +1,4 @@
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
 /// One day in the memory column.
 class DayGroup {

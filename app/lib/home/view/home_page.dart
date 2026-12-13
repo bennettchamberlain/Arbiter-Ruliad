@@ -1,15 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_app/chat/chat.dart';
-import 'package:maie_app/home/view/settings_page.dart';
-import 'package:maie_app/jobs/jobs.dart';
-import 'package:maie_app/memory/memory.dart';
-import 'package:maie_app/session/session.dart';
-import 'package:maie_app/tools/tools.dart';
-import 'package:maie_app/ui/glass.dart';
-import 'package:maie_app/ui/span.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/chat/chat.dart';
+import 'package:ruliad_app/home/view/settings_page.dart';
+import 'package:ruliad_app/jobs/jobs.dart';
+import 'package:ruliad_app/memory/memory.dart';
+import 'package:ruliad_app/session/session.dart';
+import 'package:ruliad_app/tools/tools.dart';
+import 'package:ruliad_app/ui/glass.dart';
+import 'package:ruliad_app/ui/span.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -48,8 +48,8 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final person = context.select<SessionCubit, Person?>((c) => c.state.person);
-    final span = maieSpan(MediaQuery.sizeOf(context).width);
-    final chatRail = span == MaieSpan.rail && !_settings && _index == 0;
+    final span = ruliadSpan(MediaQuery.sizeOf(context).width);
+    final chatRail = span == RuliadSpan.rail && !_settings && _index == 0;
     final icons = _DockIcons(
       index: _index,
       settings: _settings,
@@ -68,7 +68,7 @@ class _HomePageState extends State<HomePage> {
         ? SettingsPage(onClose: () => setState(() => _settings = false))
         : IndexedStack(index: _index, children: pages);
 
-    if (span == MaieSpan.stack) {
+    if (span == RuliadSpan.stack) {
       return Scaffold(
         body: SafeArea(bottom: false, child: body),
         bottomNavigationBar: _BottomNav(index: _index, onSelected: _select),
@@ -125,7 +125,7 @@ class _DockIcons extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = ShadTheme.of(context);
-    final handle = person?.handle ?? 'Maie';
+    final handle = person?.handle ?? 'Ruliad';
     final initial = handle.isEmpty ? 'M' : handle.substring(0, 1).toUpperCase();
     final buttons = <Widget>[
       for (var i = 0; i < _HomePageState._destinations.length; i++)
@@ -313,7 +313,7 @@ class _BottomNav extends StatelessWidget {
       ),
     );
     if (!field) return bar;
-    return MaieGlass(opacity: 0.62, border: false, child: bar);
+    return RuliadGlass(opacity: 0.62, border: false, child: bar);
   }
 }
 

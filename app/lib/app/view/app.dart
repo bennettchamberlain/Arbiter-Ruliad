@@ -1,22 +1,23 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/app/bloc/app_bloc.dart';
-import 'package:maie_app/chat/voice_cubit.dart';
-import 'package:maie_app/config/chat_settings_cubit.dart';
-import 'package:maie_app/config/field_cubit.dart';
-import 'package:maie_app/config/server_cubit.dart';
-import 'package:maie_app/ghost/ghost_layer.dart';
-import 'package:maie_app/home/home.dart';
-import 'package:maie_app/l10n/l10n.dart';
-import 'package:maie_app/one/callback_forwarder.dart';
-import 'package:maie_app/session/session.dart';
-import 'package:maie_app/sign_in/sign_in.dart';
-import 'package:maie_app/ui/chrome.dart';
-import 'package:maie_app/ui/field_backdrop.dart';
-import 'package:maie_app/ui/glass.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/app/bloc/app_bloc.dart';
+import 'package:ruliad_app/chat/voice_cubit.dart';
+import 'package:ruliad_app/config/chat_settings_cubit.dart';
+import 'package:ruliad_app/config/field_cubit.dart';
+import 'package:ruliad_app/config/server_cubit.dart';
+import 'package:ruliad_app/ghost/ghost_layer.dart';
+import 'package:ruliad_app/home/home.dart';
+import 'package:ruliad_app/l10n/l10n.dart';
+import 'package:ruliad_app/one/callback_forwarder.dart';
+import 'package:ruliad_app/session/session.dart';
+import 'package:ruliad_app/sign_in/sign_in.dart';
+import 'package:ruliad_app/ui/chrome.dart';
+import 'package:ruliad_app/ui/field_backdrop.dart';
+import 'package:ruliad_app/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,7 +25,7 @@ class App extends StatelessWidget {
   const new({super.key, this.apiClient, this.prefs, this.autoSignIn = true});
 
   /// Injected in tests; built from [ServerCubit] otherwise.
-  final MaieApiClient? apiClient;
+  final RuliadApiClient? apiClient;
 
   /// Persisted settings (server URL). Null in tests.
   final SharedPreferences? prefs;
@@ -52,28 +53,54 @@ class App extends StatelessWidget {
         builder: (context) {
           final session = context.read<SessionCubit>();
           final server = context.read<ServerCubit>();
-          return RepositoryProvider<MaieApiClient>(
+          return RepositoryProvider<RuliadApiClient>(
             create: (_) =>
                 apiClient ??
-                MaieApiClient(
+                RuliadApiClient(
                   baseUrl: server.uri,
                   tokenProvider: () => session.token,
                 ),
-            child: BlocProvider(
-              create: (context) =>
-                  VoiceCubit(api: context.read<MaieApiClient>(), prefs: prefs),
+            child: MultiRepositoryProvider(
+              providers: [
+                RepositoryProvider(
+                  create: (context) => AuthRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+                RepositoryProvider(
+                  create: (context) => MemoryRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+                RepositoryProvider(
+                  create: (context) => JobsRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+                RepositoryProvider(
+                  create: (context) => HealthRepository(
+                    api: context.read<RuliadApiClient>(),
+                  ),
+                ),
+              ],
               child: BlocProvider(
-                lazy: false,
-                create: (context) {
-                  final bloc = AppBloc(
-                    api: context.read<MaieApiClient>(),
-                    server: context.read<ServerCubit>(),
-                    session: context.read<SessionCubit>(),
-                  );
-                  if (autoSignIn) bloc.add(const AppStarted());
-                  return bloc;
-                },
-                child: const _ServerBridge(),
+                create: (context) => VoiceCubit(
+                  api: context.read<RuliadApiClient>(),
+                  prefs: prefs,
+                ),
+                child: BlocProvider(
+                  lazy: false,
+                  create: (context) {
+                    final bloc = AppBloc(
+                      api: context.read<RuliadApiClient>(),
+                      server: context.read<ServerCubit>(),
+                      session: context.read<SessionCubit>(),
+                    );
+                    if (autoSignIn) bloc.add(const AppStarted());
+                    return bloc;
+                  },
+                  child: const _ServerBridge(),
+                ),
               ),
             ),
           );
@@ -108,7 +135,7 @@ class _ServerBridgeState extends State<_ServerBridge> {
       listener: (context, raw) {
         final next = ServerCubit.tryNormalise(raw);
         if (next == null) return;
-        context.read<MaieApiClient>().baseUrl = next;
+        context.read<RuliadApiClient>().baseUrl = next;
         unawaited(OneCallbackForwarder.instance.follow(next));
       },
       child: const AppView(),
@@ -127,7 +154,7 @@ class AppView extends StatelessWidget {
     return ShadApp.custom(
       appBuilder: (context) {
         return MaterialApp(
-          title: 'Maie',
+          title: 'Arbiter Ruliad',
           debugShowCheckedModeBanner: false,
           theme: Theme.of(context),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -138,10 +165,10 @@ class AppView extends StatelessWidget {
               builder: (context, built) {
                 final themed = field
                     ? ShadTheme(
-                        data: maieFieldTheme(ShadTheme.of(context)),
-                        child: maieMaterialTheme(context, built, field: true),
+                        data: ruliadFieldTheme(ShadTheme.of(context)),
+                        child: ruliadMaterialTheme(context, built, field: true),
                       )
-                    : maieMaterialTheme(context, built);
+                    : ruliadMaterialTheme(context, built);
                 return Stack(
                   fit: StackFit.expand,
                   children: [
@@ -157,7 +184,7 @@ class AppView extends StatelessWidget {
             );
           },
           home: switch (status) {
-            SessionStatus.starting => const Scaffold(body: MaieSkeleton()),
+            SessionStatus.starting => const Scaffold(body: RuliadSkeleton()),
             SessionStatus.authenticated => const HomePage(),
             SessionStatus.unauthenticated => const SignInPage(),
           },

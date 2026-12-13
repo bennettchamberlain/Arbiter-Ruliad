@@ -1,5 +1,5 @@
-name: maie_chat_eval
-description: A second Maie client that tests chat against the shared server.
+name: ruliad_chat_eval
+description: A second Ruliad client that tests chat against the shared server.
 version: 0.1.0
 publish_to: none
 
@@ -9,7 +9,7 @@ environment:
 
 dependencies:
   http: ^1.2.0
-  maie_api_client:
-    path: ../../packages/maie_api_client
-  maie_models:
-    path: ../../packages/maie_models
+  ruliad_api_client:
+    path: ../../packages/ruliad_api_client
+  ruliad_models:
+    path: ../../packages/ruliad_models

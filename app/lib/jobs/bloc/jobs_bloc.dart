@@ -1,21 +1,26 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/ui/fault.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/ui/fault.dart';
+import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
 part 'jobs_event.dart';
 part 'jobs_state.dart';
 
 /// The caller's `JobRecord`s, optionally filtered by state.
 class JobsBloc extends Bloc<JobsEvent, JobsState> {
-  new({required this._api}) : super(const JobsState()) {
+  new({required JobsRepository jobs, required HealthRepository health})
+      : _jobs = jobs,
+        _health = health,
+        super(const JobsState()) {
     on<JobsFetched>(_onFetched);
     on<JobsRefreshed>(_onRefreshed);
     on<JobsFilterChanged>(_onFilterChanged);
   }
 
-  final MaieApiClient _api;
+  final JobsRepository _jobs;
+  final HealthRepository _health;
 
   Future<void> _onFetched(JobsFetched e, Emitter<JobsState> emit) async {
     if (state.status == JobsStatus.success) return;
@@ -37,7 +42,7 @@ class JobsBloc extends Bloc<JobsEvent, JobsState> {
 
   Future<void> _load(Emitter<JobsState> emit) async {
     try {
-      final jobs = await _api.jobs(limit: 200);
+      final jobs = await _jobs.list(limit: 200);
       emit(
         state.copyWith(
           status: JobsStatus.success,
@@ -46,7 +51,7 @@ class JobsBloc extends Bloc<JobsEvent, JobsState> {
           clearError: true,
         ),
       );
-    } on MaieApiException catch (err) {
+    } on RuliadApiException catch (err) {
       emit(
         state.copyWith(
           status: JobsStatus.failure,
@@ -55,7 +60,7 @@ class JobsBloc extends Bloc<JobsEvent, JobsState> {
         ),
       );
     } on Exception catch (err) {
-      rememberFault(_api, 'jobs', err);
+      _health.rememberFault('jobs', err);
       emit(
         state.copyWith(
           status: JobsStatus.failure,

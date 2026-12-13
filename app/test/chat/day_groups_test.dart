@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maie_app/chat/day_groups.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/chat/day_groups.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
 TimelineEntry entry(String id, DateTime ended) => TimelineEntry(
   id: id,

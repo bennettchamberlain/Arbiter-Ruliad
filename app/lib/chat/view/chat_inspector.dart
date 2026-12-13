@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_app/chat/bloc/chat_bloc.dart';
-import 'package:maie_app/chat/voice_cubit.dart';
-import 'package:maie_app/ui/glass.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/chat/bloc/chat_bloc.dart';
+import 'package:ruliad_app/chat/voice_cubit.dart';
+import 'package:ruliad_app/ui/glass.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -18,7 +18,7 @@ class ChatInspector extends StatelessWidget {
     final state = context.watch<ChatBloc>().state;
     final open = state.open;
     final field = watchField(context);
-    final title = open?.title ?? 'Maie';
+    final title = open?.title ?? 'Arbiter Ruliad';
     final letter = title.trim().isEmpty ? 'M' : title.trim().substring(0, 1);
     return ColoredBox(
       color: field ? Colors.transparent : theme.colorScheme.background,

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_app/chat/bloc/chat_bloc.dart';
-import 'package:maie_app/ui/company_logo.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/chat/bloc/chat_bloc.dart';
+import 'package:ruliad_app/ui/company_logo.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 

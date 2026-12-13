@@ -1,11 +1,11 @@
 {
-    "name": "Maie",
-    "short_name": "Maie",
+    "name": "Arbiter Ruliad",
+    "short_name": "Ruliad",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "Maie memory client",
+    "description": "Ruliad memory client",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

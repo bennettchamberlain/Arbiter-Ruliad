@@ -1,4 +1,4 @@
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
 /// What a memory-page phrase asked for. Empty fields mean "leave that alone".
 class MemoryPhrase {

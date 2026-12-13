@@ -4,11 +4,11 @@ import 'dart:io';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_models/maie_models.dart';
-import 'package:maie_app/chat/parts/chat_part.dart';
-import 'package:maie_app/chat/quote.dart';
-import 'package:maie_app/ui/fault.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_app/chat/parts/chat_part.dart';
+import 'package:ruliad_app/chat/quote.dart';
+import 'package:ruliad_app/ui/fault.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -147,14 +147,14 @@ class VoiceState extends Equatable {
 
 /// Local mouth and ears for chat. Thinking stays on Parasail through the API.
 class VoiceCubit extends Cubit<VoiceState> {
-  VoiceCubit({required MaieApiClient api, SharedPreferences? prefs})
+  VoiceCubit({required RuliadApiClient api, SharedPreferences? prefs})
     : _api = api,
       _prefs = prefs,
       super(VoiceState(enabled: prefs?.getBool(_enabledKey) ?? false));
 
-  static const _enabledKey = 'maie.voice.enabled';
+  static const _enabledKey = 'ruliad.voice.enabled';
 
-  final MaieApiClient _api;
+  final RuliadApiClient _api;
   final SharedPreferences? _prefs;
   bool _wantListen = false;
   int _pendingSpeech = 0;
@@ -333,7 +333,7 @@ class VoiceCubit extends Cubit<VoiceState> {
       Platform.isMacOS &&
       Platform.environment.containsKey('FLUTTER_ENGINE_SWITCHES');
 
-  /// Asks for speech as Maie, not as the editor. Returns when the grant
+  /// Asks for speech as Ruliad, not as the editor. Returns when the grant
   /// lands, or when the wait ends without one.
   Future<bool> _grantSpeechOutsideEditor(SpeechToText stt) async {
     emit(
@@ -351,7 +351,7 @@ class VoiceCubit extends Cubit<VoiceState> {
           sttAvailable: false,
           error:
               'Speech is off. Turn on Speech Recognition and the '
-              'Microphone for Maie in System Settings.',
+              'Microphone for Ruliad in System Settings.',
         ),
       );
       return false;
@@ -361,7 +361,7 @@ class VoiceCubit extends Cubit<VoiceState> {
       '-n',
       bundle,
       '--args',
-      '--maie-speech-prompt',
+      '--ruliad-speech-prompt',
     ]);
     for (var i = 0; i < 90; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -373,7 +373,7 @@ class VoiceCubit extends Cubit<VoiceState> {
         sttAvailable: false,
         error:
             'Speech is still off. Turn on Speech Recognition and the '
-            'Microphone for Maie in System Settings.',
+            'Microphone for Ruliad in System Settings.',
       ),
     );
     return false;

@@ -2,17 +2,17 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/chat/bloc/chat_bloc.dart';
-import 'package:maie_app/ui/fault.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/chat/bloc/chat_bloc.dart';
+import 'package:ruliad_app/ui/fault.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 DateTime? _lastHaptic;
 
 /// Long-press haptic. Right-click does not call this.
-void maieSelectionHaptic(TargetPlatform platform) {
+void ruliadSelectionHaptic(TargetPlatform platform) {
   if (platform != TargetPlatform.iOS && platform != TargetPlatform.android) {
     return;
   }
@@ -26,13 +26,13 @@ void maieSelectionHaptic(TargetPlatform platform) {
 }
 
 /// Copy, select all, and file actions for one conversation selection.
-Widget maieRegionMenu(
+Widget ruliadRegionMenu(
   BuildContext context,
   SelectableRegionState region, {
   required String selected,
   String? messageId,
 }) {
-  maieSelectionHaptic(Theme.of(context).platform);
+  ruliadSelectionHaptic(Theme.of(context).platform);
   final text = selected.trim();
   return AdaptiveTextSelectionToolbar.buttonItems(
     anchors: region.contextMenuAnchors,
@@ -90,13 +90,13 @@ Widget maieRegionMenu(
 }
 
 /// The text toolbar plus fork and file actions.
-Widget maieTextMenu(
+Widget ruliadTextMenu(
   BuildContext context,
   EditableTextState state, {
   required String fallbackText,
   String? messageId,
 }) {
-  maieSelectionHaptic(Theme.of(context).platform);
+  ruliadSelectionHaptic(Theme.of(context).platform);
   final selected = _selected(state, fallbackText);
   return AdaptiveTextSelectionToolbar.buttonItems(
     anchors: state.contextMenuAnchors,
@@ -158,7 +158,7 @@ Future<void> _addToFile(
   String? messageId,
 }) {
   final bloc = context.read<ChatBloc>();
-  final api = context.read<MaieApiClient>();
+  final api = context.read<RuliadApiClient>();
   return showShadDialog<void>(
     context: context,
     builder: (dialogContext) => _AddToFileDialog(
@@ -192,7 +192,7 @@ class _AddToFileDialog extends StatefulWidget {
     this.messageId,
   });
 
-  final MaieApiClient api;
+  final RuliadApiClient api;
   final ChatBloc bloc;
   final String text;
   final String? sessionId;

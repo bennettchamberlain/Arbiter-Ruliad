@@ -1,6 +1,17 @@
-# CLAUDE.md — CI-Server
+# CLAUDE.md — Arbiter Ruliad (legacy CI-Server notes below)
 
-> **Private & Confidential — Property of Lifescope Inc. Do not distribute.**
+> **Active platform:** Arbiter Ruliad. Read [`README.md`](README.md),
+> [`docs/vision.md`](docs/vision.md),
+> [`docs/architecture-chain.md`](docs/architecture-chain.md) (normative
+> UI↔BLOC↔Repository↔API client↔server↔DB/cloud), and
+> [`docs/architecture-current.md`](docs/architecture-current.md) first.
+> Live code: `schema/`, `server/ruliad`, `server/ruliad_voice`, `app/`,
+> `packages/ruliad_*`, `connect/`, `etl/`, `swarm/`, `evals/`.
+>
+> The sections below still document the **legacy CI-Server** Nest/React
+> stack that remains in `backend/` and `frontend/`. Prefer the Ruliad
+> paths for new work.
+
 
 ## Platform role
 

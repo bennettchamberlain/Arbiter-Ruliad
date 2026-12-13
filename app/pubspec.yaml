@@ -1,5 +1,5 @@
-name: maie_app
-description: Maie memory client
+name: ruliad_app
+description: Arbiter Ruliad client
 version: 1.0.0+1
 publish_to: none
 
@@ -22,10 +22,12 @@ dependencies:
   http: ^1.5.0
   intl: ^0.20.2
   material_ui: ^1.1.1
-  maie_api_client:
-    path: ../packages/maie_api_client
-  maie_models:
-    path: ../packages/maie_models
+  ruliad_api_client:
+    path: ../packages/ruliad_api_client
+  ruliad_models:
+    path: ../packages/ruliad_models
+  ruliad_repository:
+    path: ../packages/ruliad_repository
   shadcn_ui: ^0.57.3
   shared_preferences: ^2.5.6
   speech_to_text: ^7.3.0

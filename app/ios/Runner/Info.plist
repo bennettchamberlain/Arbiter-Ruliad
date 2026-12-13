@@ -10,11 +10,11 @@
 		<true/>
 	</dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Maie talks to your own Maie server on the local network.</string>
+	<string>Arbiter Ruliad talks to your own Ruliad server on the local network.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>Maie listens on this phone so you can speak a chat turn.</string>
+	<string>Arbiter Ruliad listens on this phone so you can speak a chat turn.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Maie turns speech into text on this device.</string>
+	<string>Arbiter Ruliad turns speech into text on this device.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

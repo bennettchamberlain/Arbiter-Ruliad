@@ -4,8 +4,8 @@
 
 configure session set apply_access_policies := false;
 insert Person {
-  handle := 'maie',
-  display_name := 'Maie',
+  handle := 'ruliad',
+  display_name := 'Ruliad',
   is_superadmin := true,
 }
 unless conflict on .handle;

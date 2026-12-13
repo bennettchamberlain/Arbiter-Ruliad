@@ -1,13 +1,13 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/config/app_config.dart';
-import 'package:maie_app/config/server_cubit.dart';
-import 'package:maie_app/session/session.dart';
-import 'package:maie_app/sign_in/sign_in.dart';
-import 'package:maie_app/ui/chrome.dart';
-import 'package:maie_app/ui/glass.dart';
+import 'package:ruliad_app/config/app_config.dart';
+import 'package:ruliad_app/config/server_cubit.dart';
+import 'package:ruliad_app/session/session.dart';
+import 'package:ruliad_app/sign_in/sign_in.dart';
+import 'package:ruliad_app/ui/chrome.dart';
+import 'package:ruliad_app/ui/glass.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class SignInPage extends StatelessWidget {
@@ -16,7 +16,7 @@ class SignInPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => SignInBloc(api: context.read<MaieApiClient>()),
+      create: (context) => SignInBloc(auth: context.read<AuthRepository>()),
       child: const SignInView(),
     );
   }
@@ -30,7 +30,7 @@ class SignInView extends StatelessWidget {
     final muted = ShadTheme.of(context).textTheme.muted;
     final field = watchField(context);
     final card = ShadCard(
-      title: const Text('Maie'),
+      title: const Text('Arbiter Ruliad'),
       description: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -68,11 +68,11 @@ class SignInView extends StatelessWidget {
       },
       child: Scaffold(
         body: SafeArea(
-          child: MaieScrollFill(
+          child: RuliadScrollFill(
             padding: const EdgeInsets.all(24),
             maxWidth: 400,
             child: field
-                ? MaieGlass(opacity: 0.9, sigma: 22, radius: 16, child: card)
+                ? RuliadGlass(opacity: 0.9, sigma: 22, radius: 16, child: card)
                 : card,
           ),
         ),
@@ -119,7 +119,7 @@ class _ServerFieldState extends State<_ServerField> {
         const SizedBox(height: 6),
         Text(
           kIsWeb
-              ? 'e.g. localhost:8090 (this Maie API)'
+              ? 'e.g. localhost:8090 (this Ruliad API)'
               : 'This phone cannot use localhost. Use the Mac Tailscale '
                     'or Wi-Fi address, e.g. ${AppConfig.apiUrl}',
           style: muted,
@@ -141,7 +141,7 @@ class _HandleField extends StatelessWidget {
         ShadInput(
           key: const Key('signIn_handle_textField'),
           autocorrect: false,
-          placeholder: const Text('maie'),
+          placeholder: const Text('ruliad'),
           onChanged: (v) =>
               context.read<SignInBloc>().add(SignInHandleChanged(v)),
         ),
@@ -169,7 +169,7 @@ class _PasswordFieldState extends State<_PasswordField> {
         ShadInput(
           key: const Key('signIn_password_textField'),
           obscureText: _obscure,
-          placeholder: const Text('maie-admin'),
+          placeholder: const Text('ruliad-admin'),
           onChanged: (v) =>
               context.read<SignInBloc>().add(SignInPasswordChanged(v)),
           onSubmitted: (_) =>
@@ -232,7 +232,7 @@ class _SubmitButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final state = context.watch<SignInBloc>().state;
     final submitting = state.status == SignInStatus.submitting;
-    return MaieBusyButton(
+    return RuliadBusyButton(
       key: const Key('signIn_submit_button'),
       width: double.infinity,
       label: 'Sign in',

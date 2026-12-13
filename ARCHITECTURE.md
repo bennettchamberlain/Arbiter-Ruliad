@@ -1,5 +1,15 @@
 # ARCHITECTURE
 
+> **Live product:** [Arbiter Ruliad](README.md) — stack map in
+> [`docs/architecture-current.md`](docs/architecture-current.md),
+> vision in [`docs/vision.md`](docs/vision.md).
+>
+> **This file** describes the **legacy CI-Server** repository shape
+> (`backend/`, `frontend/`, yarn/Nest/React). Keep it for that tree.
+> Do not use it as the source of truth for Ruliad paths.
+
+---
+
 > **Private & Confidential — Property of Lifescope Inc. Do not distribute.**
 
 This document states where code goes and why. It is the normative answer to

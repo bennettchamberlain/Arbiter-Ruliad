@@ -1,14 +1,17 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/ui/fault.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/ui/fault.dart';
+import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
 part 'sign_in_event.dart';
 part 'sign_in_state.dart';
 
 class SignInBloc extends Bloc<SignInEvent, SignInState> {
-  new({required this._api}) : super(const SignInState()) {
+  new({required AuthRepository auth})
+      : _auth = auth,
+        super(const SignInState()) {
     on<SignInHandleChanged>(
       (e, emit) => emit(state.copyWith(handle: e.handle, clearError: true)),
     );
@@ -18,7 +21,7 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     on<SignInSubmitted>(_onSubmitted);
   }
 
-  final MaieApiClient _api;
+  final AuthRepository _auth;
 
   Future<void> _onSubmitted(
     SignInSubmitted event,
@@ -27,12 +30,12 @@ class SignInBloc extends Bloc<SignInEvent, SignInState> {
     if (state.handle.isEmpty || state.password.isEmpty) return;
     emit(state.copyWith(status: SignInStatus.submitting, clearError: true));
     try {
-      final session = await _api.signIn(
+      final session = await _auth.signIn(
         handle: state.handle.trim(),
         password: state.password,
       );
       emit(state.copyWith(status: SignInStatus.success, session: session));
-    } on MaieApiException catch (e) {
+    } on RuliadApiException catch (e) {
       emit(
         state.copyWith(
           status: SignInStatus.failure,

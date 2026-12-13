@@ -1,13 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/chat/day_groups.dart';
-import 'package:maie_app/graph/ontology_view.dart';
-import 'package:maie_app/memory/memory.dart';
-import 'package:maie_app/memory/memory_filter.dart';
-import 'package:maie_app/ui/chrome.dart';
-import 'package:maie_app/ui/company_logo.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/chat/day_groups.dart';
+import 'package:ruliad_app/graph/ontology_view.dart';
+import 'package:ruliad_app/memory/memory.dart';
+import 'package:ruliad_app/memory/memory_filter.dart';
+import 'package:ruliad_app/ui/chrome.dart';
+import 'package:ruliad_app/ui/company_logo.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
 class MemoryPage extends StatelessWidget {
@@ -16,9 +16,10 @@ class MemoryPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          MemoryBloc(api: context.read<MaieApiClient>())
-            ..add(const MemoryFetched()),
+      create: (context) => MemoryBloc(
+        memory: context.read<MemoryRepository>(),
+        health: context.read<HealthRepository>(),
+      )..add(const MemoryFetched()),
       child: const MemoryView(),
     );
   }
@@ -30,8 +31,8 @@ class MemoryView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: MaiePane(
-        header: MaieHeader(
+      body: RuliadPane(
+        header: RuliadHeader(
           title: 'Memory',
           actions: [
             ShadIconButton.ghost(
@@ -171,9 +172,9 @@ class _MemoryBodyState extends State<_MemoryBody> {
     switch (state.status) {
       case MemoryStatus.initial:
       case MemoryStatus.loading:
-        return const MaieSkeleton();
+        return const RuliadSkeleton();
       case MemoryStatus.failure when state.timelines.isEmpty:
-        return MaieFailure(
+        return RuliadFailure(
           message: state.error ?? 'Could not load memory',
           onRetry: () =>
               context.read<MemoryBloc>().add(const MemoryRefreshed()),
@@ -181,7 +182,7 @@ class _MemoryBodyState extends State<_MemoryBody> {
       case MemoryStatus.failure:
       case MemoryStatus.success:
         if (state.busy && state.entries.isEmpty) {
-          return const MaieSkeleton();
+          return const RuliadSkeleton();
         }
         if (entries.isEmpty) {
           final message = filtered
@@ -189,7 +190,7 @@ class _MemoryBodyState extends State<_MemoryBody> {
               : 'Nothing on this timeline yet.';
           return RefreshIndicator(
             onRefresh: () => _refresh(context),
-            child: MaieScrollFill(
+            child: RuliadScrollFill(
               padding: const EdgeInsets.all(24),
               child: Text(
                 message,

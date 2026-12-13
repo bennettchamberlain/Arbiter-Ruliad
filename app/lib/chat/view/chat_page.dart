@@ -4,29 +4,29 @@ import 'dart:math' as math;
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/chat/attach.dart';
-import 'package:maie_app/chat/chat.dart';
-import 'package:maie_app/chat/parts/chat_part_view.dart';
-import 'package:maie_app/chat/quote.dart';
-import 'package:maie_app/chat/view/chat_inspector.dart';
-import 'package:maie_app/chat/view/composer.dart';
-import 'package:maie_app/chat/view/file_chip.dart';
-import 'package:maie_app/chat/view/session_rail.dart';
-import 'package:maie_app/chat/view/timeline_column.dart';
-import 'package:maie_app/config/chat_settings_cubit.dart';
-import 'package:maie_app/ui/chrome.dart';
-import 'package:maie_app/ui/fault.dart';
-import 'package:maie_app/ui/maie_cloud.dart';
-import 'package:maie_app/ui/selection_menu.dart';
-import 'package:maie_app/ui/span.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/chat/attach.dart';
+import 'package:ruliad_app/chat/chat.dart';
+import 'package:ruliad_app/chat/parts/chat_part_view.dart';
+import 'package:ruliad_app/chat/quote.dart';
+import 'package:ruliad_app/chat/view/chat_inspector.dart';
+import 'package:ruliad_app/chat/view/composer.dart';
+import 'package:ruliad_app/chat/view/file_chip.dart';
+import 'package:ruliad_app/chat/view/session_rail.dart';
+import 'package:ruliad_app/chat/view/timeline_column.dart';
+import 'package:ruliad_app/config/chat_settings_cubit.dart';
+import 'package:ruliad_app/ui/chrome.dart';
+import 'package:ruliad_app/ui/fault.dart';
+import 'package:ruliad_app/ui/ruliad_cloud.dart';
+import 'package:ruliad_app/ui/selection_menu.dart';
+import 'package:ruliad_app/ui/span.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
-/// Chat with the Maie agent.
+/// Chat with the Ruliad agent.
 ///
-/// The column count follows [maieSpan]: one column, an icon rail and the
+/// The column count follows [ruliadSpan]: one column, an icon rail and the
 /// thread, the list and the thread, or those two plus the side panel.
 class ChatPage extends StatelessWidget {
   const new({super.key, this.railFooter});
@@ -38,7 +38,7 @@ class ChatPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final chat = BlocProvider(
       create: (context) => ChatBloc(
-        api: context.read<MaieApiClient>(),
+        api: context.read<RuliadApiClient>(),
         provider: () => context.read<ChatSettingsCubit>().state,
       )..add(const ChatStarted()),
       child: _CloseWhenPaused(child: ChatView(railFooter: railFooter)),
@@ -48,7 +48,7 @@ class ChatPage extends StatelessWidget {
       return chat;
     } on Object {
       return BlocProvider(
-        create: (context) => VoiceCubit(api: context.read<MaieApiClient>()),
+        create: (context) => VoiceCubit(api: context.read<RuliadApiClient>()),
         child: chat,
       );
     }
@@ -62,9 +62,9 @@ class ChatView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final span = maieSpan(MediaQuery.sizeOf(context).width);
+    final span = ruliadSpan(MediaQuery.sizeOf(context).width);
     final hasOpen = context.select<ChatBloc, bool>((b) => b.state.open != null);
-    if (span == MaieSpan.stack) {
+    if (span == RuliadSpan.stack) {
       return hasOpen
           ? const _Conversation(showBack: true)
           : const TimelineColumn();
@@ -72,13 +72,13 @@ class ChatView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final thread = _WideConversation(
-          hideVoiceChips: span == MaieSpan.desk,
+          hideVoiceChips: span == RuliadSpan.desk,
         );
-        if (span == MaieSpan.rail) {
+        if (span == RuliadSpan.rail) {
           return Row(
             children: [
               SessionRail(footer: railFooter),
-              const MaieDivider.vertical(),
+              const RuliadDivider.vertical(),
               Expanded(child: thread),
             ],
           );
@@ -89,10 +89,10 @@ class ChatView extends StatelessWidget {
         return Row(
           children: [
             SizedBox(width: listWidth, child: const TimelineColumn()),
-            const MaieDivider.vertical(),
+            const RuliadDivider.vertical(),
             Expanded(child: thread),
-            if (span == MaieSpan.desk) ...[
-              const MaieDivider.vertical(),
+            if (span == RuliadSpan.desk) ...[
+              const RuliadDivider.vertical(),
               SizedBox(width: inspectorWidth, child: const ChatInspector()),
             ],
           ],
@@ -156,7 +156,7 @@ class _ConversationState extends State<_Conversation> {
       if (mounted) setState(() => _notice = null);
     } on Object catch (e) {
       if (!mounted) return;
-      rememberFault(context.read<MaieApiClient>(), 'attach file', e);
+      rememberFault(context.read<RuliadApiClient>(), 'attach file', e);
       setState(() => _notice = shownFault(e));
     } finally {
       if (mounted) setState(() => _picking = false);
@@ -228,8 +228,8 @@ class _ConversationState extends State<_Conversation> {
           final open = state.open;
           final theme = ShadTheme.of(context);
           return Scaffold(
-            body: MaiePane(
-              header: MaieHeader(
+            body: RuliadPane(
+              header: RuliadHeader(
                 title: open?.title ?? 'New chat',
                 onTitleTap: open == null
                     ? null
@@ -253,7 +253,7 @@ class _ConversationState extends State<_Conversation> {
                     : null,
               ),
               body: state.status == ChatStatus.loading && state.messages.isEmpty
-                  ? const MaieSkeleton()
+                  ? const RuliadSkeleton()
                   : Shortcuts(
                       shortcuts: const <ShortcutActivator, Intent>{
                         SingleActivator(LogicalKeyboardKey.keyA, control: true):
@@ -266,7 +266,7 @@ class _ConversationState extends State<_Conversation> {
                           _selected = content?.plainText ?? '';
                         },
                         contextMenuBuilder: (context, region) {
-                          return maieRegionMenu(
+                          return ruliadRegionMenu(
                             context,
                             region,
                             selected: _selected,
@@ -344,7 +344,7 @@ class _ConversationState extends State<_Conversation> {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
-                          MaieBusyIcon(
+                          RuliadBusyIcon(
                             key: const Key('chat_file_button'),
                             busy: _picking,
                             icon: const Icon(LucideIcons.file, size: 16),
@@ -362,7 +362,7 @@ class _ConversationState extends State<_Conversation> {
                                 final talk =
                                     v.state.listening &&
                                     v.state.capture == VoiceCapture.talk;
-                                if (!talk) return 'Ask Maie…';
+                                if (!talk) return 'Ask Arbiter Ruliad…';
                                 final partial = v.state.partial.trim();
                                 return partial.isEmpty ? 'Listening…' : partial;
                               }),
@@ -504,7 +504,7 @@ class _TalkingBubble extends StatelessWidget {
     if (!talking) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Center(child: MaieCloud(speaking: voice.speaking)),
+      child: Center(child: RuliadCloud(speaking: voice.speaking)),
     );
   }
 }
@@ -657,7 +657,7 @@ class _EmptyConversation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const MaieEmpty('Pick a chat or start a new one.');
+      const RuliadEmpty('Pick a chat or start a new one.');
 }
 
 class _CloseWhenPaused extends StatefulWidget {

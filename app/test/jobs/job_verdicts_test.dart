@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maie_app/jobs/job_verdicts.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_app/jobs/job_verdicts.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
 JobRecord _job(
   String name,

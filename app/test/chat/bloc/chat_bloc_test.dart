@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/chat/chat.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/chat/chat.dart';
+import 'package:ruliad_models/ruliad_models.dart';
 
-class _MockApi extends Mock implements MaieApiClient;
+class _MockApi extends Mock implements RuliadApiClient;
 
 void main() {
   final session = ChatSession(id: 's1', createdAt: DateTime.utc(2026));

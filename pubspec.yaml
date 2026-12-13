@@ -1,12 +1,13 @@
 # Pub workspace root for the Dart packages and server. The Flutter app
 # resolves separately: flutter_test needs analyzer >=8, gel 0.6 needs <8.
-name: maie_workspace
+name: ruliad_workspace
 publish_to: none
 environment:
   sdk: ^3.13.0
 workspace:
-  - packages/maie_models
-  - packages/maie_api_client
-  - packages/maie_jobs
-  - server/maie
+  - packages/ruliad_models
+  - packages/ruliad_api_client
+  - packages/ruliad_repository
+  - packages/ruliad_jobs
+  - server/ruliad
   - evals/chat

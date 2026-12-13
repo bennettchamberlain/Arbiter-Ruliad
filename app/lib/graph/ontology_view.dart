@@ -1,10 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/chat/parts/chat_part.dart';
-import 'package:maie_app/graph/ontology_layout.dart';
-import 'package:maie_app/ui/chrome.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/chat/parts/chat_part.dart';
+import 'package:ruliad_app/graph/ontology_layout.dart';
+import 'package:ruliad_app/ui/chrome.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 
@@ -271,7 +271,7 @@ class _OntologyPageState extends State<OntologyPage> {
   }
 
   Future<void> _load() async {
-    final api = context.read<MaieApiClient>();
+    final api = context.read<RuliadApiClient>();
     setState(() {
       _loading = true;
       _error = null;
@@ -294,9 +294,9 @@ class _OntologyPageState extends State<OntologyPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_loading) return const MaieSkeleton(rows: 3);
+    if (_loading) return const RuliadSkeleton(rows: 3);
     if (_error != null) {
-      return MaieFailure(
+      return RuliadFailure(
         message: 'Could not load the ontology',
         onRetry: _load,
       );

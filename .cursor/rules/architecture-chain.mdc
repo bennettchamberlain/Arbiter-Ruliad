@@ -1,0 +1,40 @@
+---
+description: >-
+  Arbiter Ruliad layering: UI ↔ BLOC ↔ Repository ↔ API client ↔ Dart
+  server ↔ Gel/jobs/cloud. Apply when adding or changing Flutter features,
+  repositories, the API client, or server routes.
+globs:
+  - app/lib/**/*
+  - packages/ruliad_*/**/*
+  - server/ruliad/**/*
+  - docs/architecture-chain.md
+alwaysApply: false
+---
+
+# The chain (always)
+
+One thing talks to the next. Nothing skips a hop.
+
+```text
+UI ↔ BLOC ↔ Repository ↔ API client ↔ Dart server ↔ Gel / jobs / vectors / cloud
+```
+
+Canonical doc: `docs/architecture-chain.md`.
+
+## Rules
+
+- **UI** dispatches bloc events and reads bloc state only.
+- **BLOC** calls **repository** methods only — never `RuliadApiClient` or HTTP.
+- **Client repository** (`packages/ruliad_repository`) owns compound use-cases
+  (multiple API-client calls). It never imports Flutter.
+- **API client** (`packages/ruliad_api_client`) is one command ↔ one route.
+- **Dart HTTP edge** stays thin; compound server logic lives in server
+  repositories under `server/ruliad/lib/src/…`.
+- Server repositories talk to Gel, PGBoss, embeddings, voice, Parasail,
+  You.com, One, etc.
+- **New cloud / rented plane ⇒ healthcheck** on `GET /health` in the same change.
+
+## Alignment
+
+Sign-in, Memory, and Jobs blocs already use repositories. Chat, Voice, App,
+and Session still talk to the API client — migrate them; do not copy that skip.

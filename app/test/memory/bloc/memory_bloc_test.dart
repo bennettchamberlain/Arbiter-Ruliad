@@ -1,11 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:maie_api_client/maie_api_client.dart';
-import 'package:maie_app/memory/memory.dart';
-import 'package:maie_models/maie_models.dart';
+import 'package:ruliad_api_client/ruliad_api_client.dart';
+import 'package:ruliad_app/memory/memory.dart';
+import 'package:ruliad_models/ruliad_models.dart';
+import 'package:ruliad_repository/ruliad_repository.dart';
 
-class _MockApi extends Mock implements MaieApiClient;
+class _MockApi extends Mock implements RuliadApiClient;
 
 final _t0 = DateTime.utc(2026, 10, 27, 12);
 
@@ -53,6 +54,11 @@ void main() {
 
   setUp(() => api = _MockApi());
 
+  MemoryBloc buildBloc() => MemoryBloc(
+        memory: MemoryRepository(api: api),
+        health: HealthRepository(api: api),
+      );
+
   void stubUser({
     List<TimelineEntry> entries = const [],
     List<MemoryItem> notes = const [],
@@ -76,7 +82,7 @@ void main() {
           notes: [_note('n', _t0.add(const Duration(hours: 1)))],
         );
       },
-      build: () => MemoryBloc(api: api),
+      build: buildBloc,
       act: (b) => b.add(const MemoryFetched()),
       expect: () => [
         const MemoryState(status: MemoryStatus.loading, busy: true),
@@ -100,7 +106,7 @@ void main() {
         when(() => api.timelineFeed('g'))
             .thenAnswer((_) async => [_entry('mail', kind: 'mail')]);
       },
-      build: () => MemoryBloc(api: api),
+      build: buildBloc,
       seed: () => MemoryState(
         status: MemoryStatus.success,
         timelines: [user, gmail],
@@ -123,9 +129,9 @@ void main() {
       'surfaces api failure',
       setUp: () {
         when(() => api.userTimeline())
-            .thenThrow(const MaieApiException(401, 'expired'));
+            .thenThrow(const RuliadApiException(401, 'expired'));
       },
-      build: () => MemoryBloc(api: api),
+      build: buildBloc,
       act: (b) => b.add(const MemoryFetched()),
       expect: () => [
         const MemoryState(status: MemoryStatus.loading, busy: true),
@@ -140,7 +146,7 @@ void main() {
           (_) async => _note('new', _t0.add(const Duration(hours: 2))),
         );
       },
-      build: () => MemoryBloc(api: api),
+      build: buildBloc,
       seed: () => MemoryState(
         status: MemoryStatus.success,
         timelines: [user],

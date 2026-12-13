@@ -1,16 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:maie_app/chat/parts/chat_part.dart';
-import 'package:maie_app/graph/ontology_layout.dart';
+import 'package:ruliad_app/chat/parts/chat_part.dart';
+import 'package:ruliad_app/graph/ontology_layout.dart';
 
 void main() {
   const graph = ChatGraph(
     nodes: [
-      ChatGraphNode(name: 'Maie', kind: 'project', subtitle: 'local memory'),
+      ChatGraphNode(name: 'Ruliad', kind: 'project', subtitle: 'world substrate'),
       ChatGraphNode(name: 'ship chat', kind: 'goal'),
     ],
     edges: [
       ChatGraphLink(
-        source: 'Maie',
+        source: 'Ruliad',
         target: 'ship chat',
         kind: 'pursues',
         status: 'verified',
@@ -28,7 +28,7 @@ void main() {
 
   test('one term sits in the middle', () {
     final spots = layoutOntology(
-      const ChatGraph(nodes: [ChatGraphNode(name: 'Maie')]),
+      const ChatGraph(nodes: [ChatGraphNode(name: 'Ruliad')]),
     );
     expect(spots.single.dx, 0.5);
     expect(spots.single.dy, 0.5);
