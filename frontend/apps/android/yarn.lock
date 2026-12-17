@@ -43,12 +43,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@capacitor/android@npm:^8.5.3":
-  version: 8.5.3
-  resolution: "@capacitor/android@npm:8.5.3"
+"@capacitor/android@npm:^9.2.0":
+  version: 9.2.0
+  resolution: "@capacitor/android@npm:9.2.0"
   peerDependencies:
-    "@capacitor/core": ^8.5.0
-  checksum: 10c0/25bfc9a76920e49ccb96e4dcb34a1861f54e8541cdb2f6a2d85d51bff8b8b9f24823a159e55d63417895d12211b66178d87decfbcd22270d7d2edd9156df3121
+    "@capacitor/core": ^9.2.0
+  checksum: 10c0/2d1f6a8851fa5c28a532d62d2cbd5d3b1e9cec7977635c26248ad9694e0783e8c462bf267ab809900e85658b01e7f109f08988777c9479e37cbd4394b9794bf3
   languageName: node
   linkType: hard
 
@@ -209,7 +209,7 @@ __metadata:
     "@capacitor-community/background-geolocation": "patch:@capacitor-community/background-geolocation@npm%3A1.2.26#~/.yarn/patches/@capacitor-community-background-geolocation-npm-1.2.26-e4d02e234f.patch"
     "@capacitor-community/sqlite": "npm:^7.0.1"
     "@capacitor-mlkit/barcode-scanning": "npm:^7.5.0"
-    "@capacitor/android": "npm:^8.5.3"
+    "@capacitor/android": "npm:^9.2.0"
     "@capacitor/app": "npm:^7.0.0"
     "@capacitor/browser": "npm:^8.0.5"
     "@capacitor/camera": "npm:^7.0.0"
