@@ -197,7 +197,7 @@ __metadata:
     "@ci/capacitor-local-hub": "portal:../../packages/capacitor-local-hub"
     "@ci/capacitor-local-llm": "portal:../../packages/capacitor-local-llm"
     "@ci/capacitor-speech": "portal:../../packages/capacitor-speech"
-    "@powersync/capacitor": "npm:^0.5.2"
+    "@powersync/capacitor": "npm:^0.10.3"
     capacitor-secure-storage-plugin: "npm:^0.11.0"
     typescript: "npm:^5.8.3"
   languageName: unknown
@@ -312,13 +312,28 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@powersync/capacitor@npm:^0.5.2":
-  version: 0.5.3
-  resolution: "@powersync/capacitor@npm:0.5.3"
+"@powersync/capacitor@npm:^0.10.3":
+  version: 0.10.3
+  resolution: "@powersync/capacitor@npm:0.10.3"
+  dependencies:
+    "@powersync/shared-internals": "npm:1.6.1"
   peerDependencies:
-    "@capacitor-community/sqlite": ^7.0.2
-    "@powersync/web": ^1.38.0
-  checksum: 10c0/18713d3b584dc6904a9ca525796534774a67f846d577ac9585d14391fb95368d2d4c1ca508c5eaf7c25b8bd26b03741a05968c9f923a62714a153518d4842350
+    "@capacitor-community/sqlite": ^8.1.0
+    "@capacitor/core": ">=8.0.0"
+    "@powersync/web": ^2.7.2
+  checksum: 10c0/6d585dea7cb812f624c17b74489f3bffd1da9840a59fc52ebd62447c86dd8d285d95b69376c004c0b7d73362c091aaa2770ea5fedf672cf1e4727476bc3f7122
+  languageName: node
+  linkType: hard
+
+"@powersync/shared-internals@npm:1.6.1":
+  version: 1.6.1
+  resolution: "@powersync/shared-internals@npm:1.6.1"
+  peerDependencies:
+    "@powersync/common": ^2.5.1
+  peerDependenciesMeta:
+    "@powersync/common":
+      optional: true
+  checksum: 10c0/c4ccf2b645da7dcf37b727c47b2fb0e6740715b386a0e7890bd4036fb3abcc6f314436b621281fe98d30db85d25bb2911851270629c6178c76a0ac8f14cdb557
   languageName: node
   linkType: hard
 
