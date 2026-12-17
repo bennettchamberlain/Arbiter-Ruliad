@@ -90,7 +90,7 @@
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "pg": "^8.16.0",
-    "pg-boss": "^10.3.2",
+    "pg-boss": "^12.42.0",
     "pgvector": "^0.2.1",
     "pino": "^9.7.0",
     "reflect-metadata": "^0.2.2",
