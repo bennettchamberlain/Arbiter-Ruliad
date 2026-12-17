@@ -471,10 +471,12 @@ class RuliadApiClient {
         return ChatDone(
           ChatMessage.fromJson(map['message'] as Map<String, dynamic>),
         );
+      case 'finish':
+        return ChatFinished(reason: map['reason'] as String?);
       case 'error':
         return ChatFailed(map['message'] as String? ?? 'chat failed');
       default:
-        return null; // `finish` and anything newer
+        return null; // anything newer than this client
     }
   }
 
