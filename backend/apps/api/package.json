@@ -133,7 +133,7 @@
     "@types/xml2js": "^0",
     "@yarnpkg/pnpify": "^4.1.4",
     "dependency-cruiser": "^17.0.2",
-    "eslint": "^9.27.0",
+    "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.1.5",
     "eslint-import-resolver-typescript": "^4.4.4",
     "eslint-plugin-import": "^2.32.0",
