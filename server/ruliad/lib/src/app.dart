@@ -2115,12 +2115,15 @@ class RuliadApp {
         }),
       ) as List<dynamic>;
       final split = splitForCompaction(history.cast<Map<String, dynamic>>());
+      final prepared = <Map<String, dynamic>>[];
       for (final m in split.kept) {
-        final text = personId == null
+        final copy = Map<String, dynamic>.from(m);
+        copy['content'] = personId == null
             ? '${m['content']}'
             : await vault.scrub(personId, '${m['content']}');
-        frame.add({'role': m['role'], 'content': text});
+        prepared.add(copy);
       }
+      frame.addAll(replayChatHistory(prepared));
     }
 
     final out = StreamController<List<int>>();
