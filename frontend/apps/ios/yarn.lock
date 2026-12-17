@@ -34,12 +34,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@capacitor/app@npm:^7.0.0":
-  version: 7.1.2
-  resolution: "@capacitor/app@npm:7.1.2"
+"@capacitor/app@npm:^9.0.2":
+  version: 9.0.2
+  resolution: "@capacitor/app@npm:9.0.2"
   peerDependencies:
-    "@capacitor/core": ">=7.0.0"
-  checksum: 10c0/f021839167ff2ada3cf7e7ce1a2c3f9c6314648dd2635385bdb12e34bd7bdb177601eb66eaedf0a71ef7276567774640382bb65fa6da588293886ecaeb1ced0e
+    "@capacitor/core": ">=9.0.0"
+  checksum: 10c0/06f918e9e12da95f9cf618f159023b7cf2203c1aa07ebd3526d59976bef6e0b014db514cc647d717e2cf99d32e2201b1154940d2f6463a8379488527e9e6a1f4
   languageName: node
   linkType: hard
 
@@ -183,7 +183,7 @@ __metadata:
     "@capacitor-community/background-geolocation": "npm:^1.3.1"
     "@capacitor-community/sqlite": "npm:^7.0.1"
     "@capacitor-mlkit/barcode-scanning": "npm:^8.2.1"
-    "@capacitor/app": "npm:^7.0.0"
+    "@capacitor/app": "npm:^9.0.2"
     "@capacitor/browser": "npm:^7.0.0"
     "@capacitor/camera": "npm:^7.0.0"
     "@capacitor/cli": "npm:^8.5.3"
