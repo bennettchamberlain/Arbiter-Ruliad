@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 class FieldCubit extends Cubit<bool> {
   new({SharedPreferences? prefs, bool? initial})
     : _prefs = prefs,
-      super(initial ?? prefs?.getBool(_key) ?? false);
+      super(initial ?? prefs?.getBool(_key) ?? true);
 
   static const _key = 'ruliad.field_background';
   final SharedPreferences? _prefs;

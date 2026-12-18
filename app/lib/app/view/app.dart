@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ruliad_api_client/ruliad_api_client.dart';
 import 'package:ruliad_app/app/bloc/app_bloc.dart';
 import 'package:ruliad_app/chat/voice_cubit.dart';
@@ -16,7 +17,6 @@ import 'package:ruliad_app/sign_in/sign_in.dart';
 import 'package:ruliad_app/ui/chrome.dart';
 import 'package:ruliad_app/ui/field_backdrop.dart';
 import 'package:ruliad_app/ui/glass.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:ruliad_repository/ruliad_repository.dart';
 import 'package:shadcn_ui/shadcn_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -63,39 +63,32 @@ class App extends StatelessWidget {
             child: MultiRepositoryProvider(
               providers: [
                 RepositoryProvider(
-                  create: (context) => AuthRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      AuthRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => MemoryRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      MemoryRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => JobsRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      JobsRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => HealthRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      HealthRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => ChatRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      ChatRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => VoiceRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      VoiceRepository(api: context.read<RuliadApiClient>()),
                 ),
                 RepositoryProvider(
-                  create: (context) => OneRepository(
-                    api: context.read<RuliadApiClient>(),
-                  ),
+                  create: (context) =>
+                      OneRepository(api: context.read<RuliadApiClient>()),
                 ),
               ],
               child: BlocProvider(
@@ -185,16 +178,7 @@ class AppView extends StatelessWidget {
                         child: ruliadMaterialTheme(context, built, field: true),
                       )
                     : ruliadMaterialTheme(context, built);
-                return Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (field)
-                      const Positioned.fill(
-                        child: IgnorePointer(child: FieldBackdrop()),
-                      ),
-                    themed,
-                  ],
-                );
+                return FieldLayer(child: themed);
               },
               child: GhostLayer(child: child ?? const SizedBox.shrink()),
             );
