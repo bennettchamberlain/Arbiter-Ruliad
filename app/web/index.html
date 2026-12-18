@@ -31,6 +31,18 @@
 
   <title>Arbiter Ruliad</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    html, body {
+      margin: 0;
+      height: 100%;
+      background: #F2F0EB;
+    }
+    /* The shader frame sits behind the view. An opaque host plate would hide it. */
+    flutter-view, flt-glass-pane, flt-scene-host {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+  </style>
 </head>
 <body>
   <script>

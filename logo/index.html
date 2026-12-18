@@ -10,8 +10,20 @@
     height: 100%;
     background: #F2F0EB;
     overflow: hidden;
+    overscroll-behavior: none;
   }
-  canvas { display: block; width: 100%; height: 100%; }
+  /* Locked to the viewport bottom. A scrolling host must not carry the
+     mark away with the page. */
+  canvas {
+    display: block;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+  }
   #tune {
     display: none;
     position: fixed;
