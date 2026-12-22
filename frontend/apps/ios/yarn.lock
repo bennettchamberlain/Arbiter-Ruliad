@@ -5,12 +5,12 @@ __metadata:
   version: 8
   cacheKey: 10c0
 
-"@capacitor-community/background-geolocation@npm:^1.3.1":
-  version: 1.3.1
-  resolution: "@capacitor-community/background-geolocation@npm:1.3.1"
+"@capacitor-community/background-geolocation@npm:^2.0.0":
+  version: 2.0.0
+  resolution: "@capacitor-community/background-geolocation@npm:2.0.0"
   peerDependencies:
-    "@capacitor/core": ">=3.0.0"
-  checksum: 10c0/eb9d76ced6077a846d13b0dda11069da02a798ce0f983c7a3f0a7a119a80bb2ea14797eb3562444e0c4a9f88aa54b2c7cd28fd8cad63b0ed5e1446fd333d6ecc
+    "@capacitor/core": ">=9.0.0"
+  checksum: 10c0/288136466c858ffefd6f28ced65e67a2c505515ef7dbea1b5b56ccce2859694a50315fc82342f0b185b0a052de3f93041912a673e49ed8c72d9c0ab0dfe55298
   languageName: node
   linkType: hard
 
@@ -180,7 +180,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@ci/fe-ios@workspace:."
   dependencies:
-    "@capacitor-community/background-geolocation": "npm:^1.3.1"
+    "@capacitor-community/background-geolocation": "npm:^2.0.0"
     "@capacitor-community/sqlite": "npm:^7.0.1"
     "@capacitor-mlkit/barcode-scanning": "npm:^8.2.1"
     "@capacitor/app": "npm:^9.0.2"
